@@ -1,0 +1,28 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Kaihong privacy browser module"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Kaihong browser"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "追光浏览器"
+    },
+    {
+      "name": "perm_write_media",
+      "value": "用于保存网页下载的文件"
+    },
+    {
+      "name": "perm_read_media",
+      "value": "用于读取和打开已下载的文件"
+    },
+    {
+      "name": "perm_read_pasteboard",
+      "value": "用于网页内的粘贴操作"
+    }
+  ]
+}

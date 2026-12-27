@@ -1,0 +1,34 @@
+追光浏览器（Zhuiguang Browser / KaihongBrowser）
+Copyright 2026 Positive2007
+
+本产品由 Positive2007 独立原创开发，基于 OpenHarmony / KaihongOS 的 ArkWeb 内核，
+以 ArkTS / ArkUI 实现浏览器外壳与功能层。
+
+Project: https://github.com/Positive2007/Zhuiguang_Browser_OHx86_64
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+设计参考声明
+------------
+本项目的部分交互与算法设计参考了 Chromium 开源项目的公开实现，包括但不限于：
+- Omnibox 候选排序与内联补全（components/omnibox/browser/scored_history_match.cc、
+  history_url_provider.cc、autocomplete_result.cc）
+- 书签拖拽落点计算（CalculateDropLocation）
+- 图标缓存与优先级策略（components/favicon/core/）
+- 打印预设纸张与打印样式（printing/）
+上述参考以设计思想、算法逻辑、常量与排序规则为主，实现语言与工程结构均为独立编写。
+Chromium 源码依 BSD-3-Clause 许可发布，其版权归 The Chromium Authors 所有；
+相关版权与免责声明见 THIRD_PARTY_LICENSES.md。
+
+内置第三方资源
+--------------
+- 过滤规则（rawfile/ublock/）：来自 uBlock Origin 自带规则集（EasyList /
+  EasyPrivacy / uBO filters / UrlHaus），由本项目预编译为纯文本规则；
+  各列表版权归原作者所有，详见 THIRD_PARTY_LICENSES.md。
+- 离线翻译引擎（rawfile/mt/）：基于 Mozilla Bergamot Translator 的
+  WASM/JS 运行时与 en→zh 模型，版权归 Mozilla 及 Bergamot 贡献者所有。
+
+商标声明
+--------
+「追光浏览器」为本项目名称。Chromium、Google Chrome 为 Google LLC 的商标；
+OpenHarmony 为 OpenAtom Foundation 的商标；KaihongOS 为其权利人的商标。
+本项目不是 Google / Chromium 官方产品，也未获得上述商标权人的背书或赞助。

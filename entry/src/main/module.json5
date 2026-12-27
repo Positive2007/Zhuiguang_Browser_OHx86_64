@@ -1,0 +1,105 @@
+{
+  "module": {
+    "name": "entry",
+    "type": "entry",
+    "description": "$string:module_desc",
+    "mainElement": "EntryAbility",
+    "deviceTypes": [
+      "default",
+      "tablet",
+      "2in1"
+    ],
+    "deliveryWithInstall": true,
+    "installationFree": false,
+    "pages": "$profile:main_pages",
+    "srcEntry": "./ets/entryability/EntryAbilityStage.ets",
+    "abilities": [
+      {
+        "name": "EntryAbility",
+        "srcEntry": "./ets/entryability/EntryAbility.ets",
+        // specified：外部文件/链接复用 'main' 主窗口开新标签页；
+        // 主动「新建窗口/无痕窗口」由 Index 传唯一 khWindowKey 创建独立实例。
+        "launchType": "specified",
+        "description": "$string:EntryAbility_desc",
+        "icon": "$media:app_icon",
+        "label": "$string:EntryAbility_label",
+        "startWindowIcon": "$media:app_icon",
+        "startWindowBackground": "$color:start_window_background",
+        "exported": true,
+        "orientation": "auto_rotation_restricted",
+        "supportWindowMode": ["fullscreen", "split", "floating"],
+        // v2.70：声明后台音频模式，否则 startBackgroundRunning(AUDIO_PLAYBACK) 会报
+        // 9800005 "The bgMode is invalid"，最小化后网页声音被系统冻结。
+        "backgroundModes": ["audioPlayback"],
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "ohos.want.action.home"
+            ]
+          },
+          // 文件打开能力：让追光出现在系统文件管理器和浏览器内「打开方式」列表中。
+          // 官方目标方规范：只声明 actions + uris（不写 entities），否则隐式
+          // viewData Want（系统文件管理器或本应用 picker）不带 entities 时匹配不到。
+          // UTD 见 HarmonyOS 预置列表：general.html / com.adobe.pdf / general.web-archive(.mht,.mhtml)。
+          {
+            "actions": [
+              "ohos.want.action.viewData"
+            ],
+            "uris": [
+              {
+                "scheme": "file",
+                "type": "general.html",
+                "linkFeature": "FileOpen"
+              },
+              {
+                "scheme": "file",
+                "type": "com.adobe.pdf",
+                "linkFeature": "FileOpen"
+              },
+              {
+                "scheme": "file",
+                "type": "general.web-archive",
+                "linkFeature": "FileOpen"
+              },
+              {
+                "scheme": "file",
+                "type": "text/html",
+                "linkFeature": "FileOpen"
+              },
+              {
+                "scheme": "file",
+                "type": "application/pdf",
+                "linkFeature": "FileOpen"
+              },
+              {
+                "scheme": "file",
+                "type": "application/x-mimearchive",
+                "linkFeature": "FileOpen"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "requestPermissions": [
+      {
+        "name": "ohos.permission.INTERNET"
+      },
+      {
+        "name": "ohos.permission.GET_NETWORK_INFO"
+      },
+      {
+        "name": "ohos.permission.KEEP_BACKGROUND_RUNNING"
+      },
+      {
+        "name": "ohos.permission.ACCESS_BIOMETRIC"
+      },
+      {
+        "name": "ohos.permission.FILE_ACCESS_PERSIST"
+      }
+    ]
+  }
+}

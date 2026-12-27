@@ -1,0 +1,22 @@
+/node_modules
+/oh_modules
+/local.properties
+/.idea
+**/build
+/.hvigor
+.cxx
+/.clangd
+/.clang-format
+/.clang-tidy
+**/.test
+/.appanalyzer
+
+# 个人签名凭据与构建产物（不提交到公开仓库）
+/build-profile.json5
+/sign/
+/*.hap
+/*.log
+*.jpeg
+*.jpg
+*.png
+/RELEASE_NOTES_*.md

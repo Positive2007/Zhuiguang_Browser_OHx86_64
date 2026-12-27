@@ -1,0 +1,10 @@
+{
+  "modelVersion": "26.0.0",
+  "name": "com.positive2007.browser",
+  "version": "1.0.0",
+  "description": "A privacy-friendly browser for KaihongOS x86 based on ArkWeb",
+  "main": "",
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {}
+}

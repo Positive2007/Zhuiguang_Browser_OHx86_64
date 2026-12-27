@@ -1,0 +1,13 @@
+{
+  "raw": 183647,
+  "net": 131539,
+  "cosmetic": 14577,
+  "skipped_net": 9734,
+  "skipped_cosmetic": 27788,
+  "exceptions": 4708,
+  "scriptlets": 10088,
+  "psl": 10231,
+  "host_rules": 96550,
+  "conditional_net": 34921,
+  "source": "uBlock Origin bundled assets (EasyList/EasyPrivacy/uBO/UrlHaus)"
+}

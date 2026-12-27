@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>MT Engine</title>
+</head>
+<body>
+<script>
+// 隐藏的离线翻译引擎页：只负责把 rawfile 里的运行时 + 沙箱里的语言包
+// 送进 Blob Worker，并把译文通过 JS Proxy 回传给 ArkTS。
+(function () {
+  var bridge = window.khMTEngine;
+  var workerText = '';
+  var glueText = '';
+  var wasmBytes = null;
+  var w = null;
+  var engineReady = false;
+  var modelLoading = false;
+  var modelReady = false;
+  var queue = [];
+
+  function bytesOf(b64) {
+    var bin = atob(b64);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) { arr[i] = bin.charCodeAt(i); }
+    return arr;
+  }
+  function textOf(b64) {
+    return new TextDecoder('utf-8').decode(bytesOf(b64));
+  }
+  function report(id, text, ok) {
+    try { bridge.onResult(id, text, !!ok); } catch (e) { /* native 已解绑 */ }
+  }
+  function flush() {
+    if (!engineReady || queue.length === 0) { return; }
+    if (!modelReady) {
+      if (modelLoading) { return; }
+      modelLoading = true;
+      try {
+        var modelBytes = bytesOf(bridge.getPackBase64('model.enzh.intgemm.alphas.bin.1'));
+        var total = modelBytes.length;
+        var tmp = new Uint8Array(total);
+        tmp.set(modelBytes, 0);
+        var off = modelBytes.length;
+        for (var i = 2; i <= 6; i++) {
+          var part = bytesOf(bridge.getPackBase64('model.enzh.intgemm.alphas.bin.' + i));
+          var grown = new Uint8Array(total + part.length);
+          grown.set(tmp, 0);
+          grown.set(part, total);
+          tmp = grown;
+          total += part.length;
+          off += part.length;
+        }
+        var lexBytes = bytesOf(bridge.getPackBase64('lex.50.50.enzh.s2t.bin'));
+        var srcVocab = bytesOf(bridge.getPackBase64('srcvocab.enzh.spm'));
+        var trgVocab = bytesOf(bridge.getPackBase64('trgvocab.enzh.spm'));
+        var config = textOf(bridge.getRawBase64('config.yml'));
+        w.postMessage({
+          cmd: 'loadModel',
+          config: config,
+          model: tmp.buffer,
+          lex: lexBytes.buffer,
+          srcVocab: srcVocab.buffer,
+          trgVocab: trgVocab.buffer
+        }, [tmp.buffer, lexBytes.buffer, srcVocab.buffer, trgVocab.buffer]);
+      } catch (e) {
+        modelLoading = false;
+        var pending = queue.splice(0);
+        for (var k = 0; k < pending.length; k++) { report(pending[k].id, '', false); }
+      }
+      return;
+    }
+    var items = queue.splice(0);
+    for (var j = 0; j < items.length; j++) {
+      w.postMessage({ cmd: 'translate', id: items[j].id, text: items[j].text });
+    }
+  }
+
+  w = new Worker(URL.createObjectURL(new Blob([
+    textOf(bridge.getRawBase64('worker.js'))
+  ], { type: 'application/javascript' })));
+
+  w.onmessage = function (e) {
+    var d = e.data;
+    if (d.kind === 'engineReady') { engineReady = true; flush(); return; }
+    if (d.kind === 'modelReady') { modelReady = true; flush(); return; }
+    if (d.kind === 'translated') { report(d.id, d.translation || '', d.ok); return; }
+  };
+  w.onerror = function (e) {
+    var items = queue.splice(0);
+    for (var k = 0; k < items.length; k++) { report(items[k].id, '', false); }
+  };
+
+  // 先启动引擎，再慢慢读 wasm；避免内存压力把 Worker 卡死（POC 已踩坑）
+  glueText = textOf(bridge.getRawBase64('bergamot-translator-worker.js'))
+    .replace(/\nexport default createBergamotModule;\s*$/, '\n');
+  wasmBytes = bytesOf(bridge.getRawBase64('bergamot-translator-worker.wasm'));
+  w.postMessage({ cmd: 'init', glue: glueText, wasm: wasmBytes.buffer }, [wasmBytes.buffer]);
+
+  window.__khMtTranslate = function (id, text) {
+    queue.push({ id: id, text: text });
+    flush();
+  };
+  window.__khMtEngineState = function () {
+    return 'engine=' + engineReady + ',model=' + modelReady + ',queue=' + queue.length;
+  };
+})();
+</script>
+</body>
+</html>
