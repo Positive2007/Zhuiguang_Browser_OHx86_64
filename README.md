@@ -50,13 +50,13 @@
 
 | 文件 | 说明 |
 |---|---|
-| `追光浏览器-v2.84.22-x86_64-signed.hap` | x86_64 模拟器 / 桌面环境 |
-| `追光浏览器-v2.84.22-arm64-signed.hap` | arm64 设备 |
+| `ZhuiguangBrowser-v2.84.22-x86_64-signed.hap` | x86_64 模拟器 / 桌面环境 |
+| `ZhuiguangBrowser-v2.84.22-arm64-signed.hap` | arm64 设备 |
 
 安装（以 x86_64 模拟器为例）：
 
 ```bash
-hdc -t 127.0.0.1:10001 install 追光浏览器-v2.84.22-x86_64-signed.hap
+hdc -t 127.0.0.1:10001 install ZhuiguangBrowser-v2.84.22-x86_64-signed.hap
 hdc -t 127.0.0.1:10001 shell aa start -b com.positive2007.browser -a EntryAbility
 ```
 
